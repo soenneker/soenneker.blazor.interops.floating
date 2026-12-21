@@ -31,7 +31,6 @@ public sealed class FloatingUiInterop : IFloatingUiInterop
     private readonly CancellationTokenSource _lifetimeCancellation = new();
     private readonly CancellationToken _lifetimeToken;
     private ValueAtomicBool _disposed;
-    private readonly Lock _lifetimeGate = new();
 
     public FloatingUiInterop(IResourceLoader resourceLoader)
     {
@@ -77,11 +76,9 @@ public sealed class FloatingUiInterop : IFloatingUiInterop
 
     private CancellationToken GetLifetimeToken()
     {
-        lock (_lifetimeGate)
-        {
-            ObjectDisposedException.ThrowIf(_disposed.Value, this);
-            return _lifetimeToken;
-        }
+        // The token is captured at construction and remains readable after source disposal.
+        ObjectDisposedException.ThrowIf(_disposed.Value, this);
+        return _lifetimeToken;
     }
 
     private async ValueTask CancelLifetime()
@@ -102,11 +99,8 @@ public sealed class FloatingUiInterop : IFloatingUiInterop
 
     public async ValueTask DisposeAsync()
     {
-        lock (_lifetimeGate)
-        {
-            if (!_disposed.TrySetTrue())
-                return;
-        }
+        if (!_disposed.TrySetTrue())
+            return;
 
         // Cancel an in-flight load before waiting for the initializer's gate.
         await CancelLifetime();
