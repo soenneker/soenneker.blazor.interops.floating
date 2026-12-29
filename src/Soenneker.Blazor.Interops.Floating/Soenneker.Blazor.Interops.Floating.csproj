@@ -47,6 +47,6 @@
 
     <ItemGroup>
         <PackageReference Include="Soenneker.Asyncs.Initializers" Version="11.0.169" />
-        <PackageReference Include="Soenneker.Blazor.Utils.ResourceLoader" Version="11.0.2012" />
+        <PackageReference Include="Soenneker.Blazor.Utils.ResourceLoader" Version="11.0.2014" />
     </ItemGroup>
 </Project>
